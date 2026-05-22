@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Filament\Resources\CashFlows\Pages;
+
+use App\Filament\Resources\CashFlows\CashFlowResource;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\ViewAction;
+use Filament\Resources\Pages\EditRecord;
+
+class EditCashFlow extends EditRecord
+{
+    protected static string $resource = CashFlowResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ViewAction::make(),
+            DeleteAction::make(),
+            ForceDeleteAction::make(),
+            RestoreAction::make(),
+        ];
+    }
+}

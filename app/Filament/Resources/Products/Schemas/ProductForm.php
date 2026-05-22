@@ -56,16 +56,20 @@ class ProductForm
                     ->schema([
 
                         TextInput::make('cost_price')
-                            ->label('Preço de Custo')
-                            ->numeric()
-                            ->prefix('R$')
-                            ->default(0),
+    ->label('Preço de Custo')
+    ->numeric()
+    ->prefix('R$')
+    ->step(0.01)
+    ->minValue(0)
+    ->default(0),
 
-                        TextInput::make('sale_price')
-                            ->label('Preço de Venda')
-                            ->numeric()
-                            ->prefix('R$')
-                            ->default(0),
+TextInput::make('sale_price')
+    ->label('Preço de Venda')
+    ->numeric()
+    ->prefix('R$')
+    ->step(0.01)
+    ->minValue(0)
+    ->default(0),
 
                     ])
                     ->columns(2),
