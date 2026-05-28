@@ -6,6 +6,7 @@ use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class ServiceOrder extends Model
 {
@@ -35,37 +36,29 @@ class ServiceOrder extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (ServiceOrder $serviceOrder) {
+            if (Auth::check()) {
+                $serviceOrder->company_id = Auth::user()->company_id;
+                $serviceOrder->created_by = Auth::id();
+            }
+        });
+
+        static::updating(function (ServiceOrder $serviceOrder) {
+            if (Auth::check()) {
+                $serviceOrder->updated_by = Auth::id();
+            }
+        });
+
         static::updated(function (ServiceOrder $serviceOrder) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Baixa automática de estoque
-            |--------------------------------------------------------------------------
-            */
-
             if ($serviceOrder->wasChanged('status') && $serviceOrder->status === 'finalizada') {
-
                 foreach ($serviceOrder->items as $item) {
-
                     if (! $item->product) {
                         continue;
                     }
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Ignora serviços
-                    |--------------------------------------------------------------------------
-                    */
-
                     if ($item->product->type === 'servico') {
                         continue;
                     }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Baixa estoque
-                    |--------------------------------------------------------------------------
-                    */
 
                     $item->product->decrement(
                         'stock_quantity',

@@ -6,6 +6,7 @@ use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 
 class Product extends Model
 {
@@ -36,6 +37,39 @@ class Product extends Model
         'minimum_stock' => 'decimal:3',
         'is_active' => 'boolean',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | Eventos automáticos SaaS
+    |--------------------------------------------------------------------------
+    */
+
+    protected static function booted(): void
+    {
+        static::creating(function ($product) {
+
+            if (Auth::check()) {
+
+                $product->company_id = Auth::user()->company_id;
+
+                $product->created_by = Auth::id();
+            }
+        });
+
+        static::updating(function ($product) {
+
+            if (Auth::check()) {
+
+                $product->updated_by = Auth::id();
+            }
+        });
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relacionamentos
+    |--------------------------------------------------------------------------
+    */
 
     public function category(): BelongsTo
     {

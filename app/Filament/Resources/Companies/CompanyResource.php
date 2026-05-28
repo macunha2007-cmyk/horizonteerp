@@ -11,6 +11,7 @@ use App\Filament\Resources\Companies\Schemas\CompanyInfolist;
 use App\Filament\Resources\Companies\Tables\CompaniesTable;
 use App\Models\Company;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,17 +22,28 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class CompanyResource extends Resource
 {
     protected static ?string $model = Company::class;
+
     protected static ?string $navigationLabel = 'Empresas';
 
-protected static ?string $modelLabel = 'Empresa';
+    protected static ?string $modelLabel = 'Empresa';
 
-protected static ?string $pluralModelLabel = 'Empresas';
+    protected static ?string $pluralModelLabel = 'Empresas';
 
-protected static string|\UnitEnum|null $navigationGroup = 'Cadastros';
+    protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return (bool) Filament::auth()->user()?->is_master_admin;
+    }
+
+    public static function canAccess(): bool
+    {
+        return (bool) Filament::auth()->user()?->is_master_admin;
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -50,9 +62,7 @@ protected static string|\UnitEnum|null $navigationGroup = 'Cadastros';
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array

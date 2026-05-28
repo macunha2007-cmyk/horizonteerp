@@ -11,6 +11,7 @@ use App\Filament\Resources\Products\Schemas\ProductInfolist;
 use App\Filament\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -34,6 +35,96 @@ class ProductResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Controle SaaS + Permissões
+    |--------------------------------------------------------------------------
+    */
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        $user = Filament::auth()->user();
+
+        if (! $user || ! $user->company) {
+            return false;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Verifica módulo liberado
+        |--------------------------------------------------------------------------
+        */
+
+        $hasModule = $user->company
+            ->modules()
+            ->where('slug', 'estoque')
+            ->exists();
+
+        if (! $hasModule) {
+            return false;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Master Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->is_master_admin) {
+            return true;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Permissões
+        |--------------------------------------------------------------------------
+        */
+
+        return $user->hasRole('admin_empresa')
+            || $user->hasRole('estoque');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Multiempresa
+    |--------------------------------------------------------------------------
+    */
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        $user = Filament::auth()->user();
+
+        if ($user?->is_master_admin) {
+            return $query;
+        }
+
+        return $query->where('company_id', $user->company_id);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Controle acesso direto
+    |--------------------------------------------------------------------------
+    */
+
+    public static function canAccess(): bool
+    {
+        $user = Filament::auth()->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->is_master_admin) {
+            return true;
+        }
+
+        return $user->hasRole('admin_empresa')
+            || $user->hasRole('estoque');
+    }
 
     public static function form(Schema $schema): Schema
     {

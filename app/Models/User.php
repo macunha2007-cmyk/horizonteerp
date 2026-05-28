@@ -16,46 +16,52 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'company_id',
         'name',
         'email',
         'password',
+        'is_master_admin',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_master_admin' => 'boolean',
         ];
     }
 
-    /**
-     * Empresa do usuário.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Relacionamentos
+    |--------------------------------------------------------------------------
+    */
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers SaaS
+    |--------------------------------------------------------------------------
+    */
+
+    public function isMasterAdmin(): bool
+    {
+        return $this->is_master_admin === true;
+    }
+
+    public function isAdminEmpresa(): bool
+    {
+        return $this->hasRole('admin_empresa');
     }
 }
