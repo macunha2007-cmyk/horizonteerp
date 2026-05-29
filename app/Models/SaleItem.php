@@ -35,11 +35,19 @@ class SaleItem extends Model
         });
 
         static::saved(function (SaleItem $item) {
-            $item->sale?->recalculateTotal();
+            if ($item->sale) {
+                $item->sale->recalculateTotal();
+
+                if ($item->sale->status === 'finalizada') {
+                    $item->sale->processFinalizedSale();
+                }
+            }
         });
 
         static::deleted(function (SaleItem $item) {
-            $item->sale?->recalculateTotal();
+            if ($item->sale) {
+                $item->sale->recalculateTotal();
+            }
         });
     }
 

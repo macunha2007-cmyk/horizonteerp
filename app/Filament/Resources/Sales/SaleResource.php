@@ -35,12 +35,6 @@ class SaleResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'number';
 
-    /*
-    |--------------------------------------------------------------------------
-    | Controle SaaS + Permissões
-    |--------------------------------------------------------------------------
-    */
-
     public static function shouldRegisterNavigation(): bool
     {
         $user = Filament::auth()->user();
@@ -48,12 +42,6 @@ class SaleResource extends Resource
         if (! $user || ! $user->company) {
             return false;
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Verifica módulo liberado
-        |--------------------------------------------------------------------------
-        */
 
         $hasModule = $user->company
             ->modules()
@@ -64,32 +52,14 @@ class SaleResource extends Resource
             return false;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Master Admin
-        |--------------------------------------------------------------------------
-        */
-
         if ($user->is_master_admin) {
             return true;
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Permissões
-        |--------------------------------------------------------------------------
-        */
 
         return $user->hasRole('admin_empresa')
             || $user->hasRole('caixa')
             || $user->hasRole('vendedor');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Multiempresa
-    |--------------------------------------------------------------------------
-    */
 
     public static function getEloquentQuery(): Builder
     {
@@ -103,12 +73,6 @@ class SaleResource extends Resource
 
         return $query->where('company_id', $user->company_id);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Controle acesso direto
-    |--------------------------------------------------------------------------
-    */
 
     public static function canAccess(): bool
     {

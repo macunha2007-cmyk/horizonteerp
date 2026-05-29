@@ -16,21 +16,21 @@ class SaleForm
     {
         return $schema
             ->components([
-
-                /*
-                |--------------------------------------------------------------------------
-                | Dados da Venda
-                |--------------------------------------------------------------------------
-                */
-
                 Section::make('Dados da Venda')
                     ->schema([
-
                         Select::make('customer_id')
                             ->label('Cliente')
                             ->relationship('customer', 'name')
                             ->searchable()
                             ->preload()
+                            ->createOptionForm([
+                                TextInput::make('name')->label('Nome')->required(),
+                                TextInput::make('document')->label('CPF/CNPJ'),
+                                TextInput::make('phone')->label('Telefone'),
+                                TextInput::make('whatsapp')->label('WhatsApp'),
+                                TextInput::make('email')->label('E-mail')->email(),
+                            ])
+                            ->createOptionAction(fn ($action) => $action->label('Novo Cliente'))
                             ->columnSpan(2),
 
                         Select::make('status')
@@ -60,54 +60,29 @@ class SaleForm
                             ->numeric()
                             ->default(0),
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Valor pago
-                        |--------------------------------------------------------------------------
-                        */
-
                         TextInput::make('paid_amount')
                             ->label('Valor Pago')
                             ->prefix('R$')
                             ->numeric()
                             ->default(0)
-                            ->visible(fn (callable $get) =>
-                                $get('payment_method') === 'dinheiro'
-                            ),
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Troco
-                        |--------------------------------------------------------------------------
-                        */
+                            ->visible(fn (callable $get) => $get('payment_method') === 'dinheiro'),
 
                         TextInput::make('change_amount')
                             ->label('Troco')
                             ->prefix('R$')
                             ->readOnly()
                             ->dehydrated(false)
-                            ->visible(fn (callable $get) =>
-                                $get('payment_method') === 'dinheiro'
-                            ),
-
+                            ->visible(fn (callable $get) => $get('payment_method') === 'dinheiro'),
                     ])
                     ->columns(4)
                     ->columnSpanFull(),
 
-                /*
-                |--------------------------------------------------------------------------
-                | Itens
-                |--------------------------------------------------------------------------
-                */
-
                 Section::make('Itens da Venda')
                     ->schema([
-
                         Repeater::make('items')
                             ->relationship()
                             ->label('Produtos')
                             ->schema([
-
                                 Select::make('product_id')
                                     ->label('Produto')
                                     ->relationship('product', 'name')
@@ -115,15 +90,11 @@ class SaleForm
                                     ->preload()
                                     ->live()
                                     ->afterStateUpdated(function ($state, callable $set) {
-
                                         $product = Product::find($state);
 
                                         if ($product) {
-
                                             $set('description', $product->name);
-
                                             $set('unit_price', $product->sale_price);
-
                                             $set('total_price', $product->sale_price);
                                         }
                                     })
@@ -141,12 +112,7 @@ class SaleForm
                                     ->default(1)
                                     ->live()
                                     ->afterStateUpdated(function ($state, callable $get, callable $set) {
-
-                                        $quantity = (float) ($state ?: 0);
-
-                                        $unitPrice = (float) ($get('unit_price') ?: 0);
-
-                                        $set('total_price', $quantity * $unitPrice);
+                                        $set('total_price', (float) ($state ?: 0) * (float) ($get('unit_price') ?: 0));
                                     })
                                     ->columnSpan(1),
 
@@ -157,12 +123,7 @@ class SaleForm
                                     ->default(0)
                                     ->live()
                                     ->afterStateUpdated(function ($state, callable $get, callable $set) {
-
-                                        $quantity = (float) ($get('quantity') ?: 0);
-
-                                        $unitPrice = (float) ($state ?: 0);
-
-                                        $set('total_price', $quantity * $unitPrice);
+                                        $set('total_price', (float) ($get('quantity') ?: 0) * (float) ($state ?: 0));
                                     })
                                     ->columnSpan(2),
 
@@ -173,33 +134,22 @@ class SaleForm
                                     ->readOnly()
                                     ->dehydrated()
                                     ->columnSpan(2),
-
                             ])
                             ->columns(12)
                             ->addActionLabel('Adicionar Produto')
                             ->columnSpanFull()
                             ->live(),
-
                     ])
                     ->columnSpanFull(),
 
-                /*
-                |--------------------------------------------------------------------------
-                | Observações
-                |--------------------------------------------------------------------------
-                */
-
                 Section::make('Observações')
                     ->schema([
-
                         Textarea::make('notes')
                             ->label('Observações')
                             ->rows(3)
                             ->columnSpanFull(),
-
                     ])
                     ->columnSpanFull(),
-
             ]);
     }
 }

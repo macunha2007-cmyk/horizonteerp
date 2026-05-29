@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sales\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,17 +17,24 @@ class SalesTable
     {
         return $table
             ->columns([
-
-                TextColumn::make('id')
+                TextColumn::make('number')
                     ->label('Venda')
+                    ->searchable()
                     ->sortable(),
 
                 TextColumn::make('customer.name')
                     ->label('Cliente')
-                    ->searchable(),
+                    ->searchable()
+                    ->placeholder('Cliente não informado'),
 
                 BadgeColumn::make('status')
                     ->label('Status')
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        'aberta' => 'Aberta',
+                        'finalizada' => 'Finalizada',
+                        'cancelada' => 'Cancelada',
+                        default => $state,
+                    })
                     ->colors([
                         'warning' => 'aberta',
                         'success' => 'finalizada',
@@ -52,32 +60,25 @@ class SalesTable
                 TextColumn::make('created_at')
                     ->label('Criado em')
                     ->dateTime('d/m/Y H:i'),
-
             ])
-
-            ->filters([
-                //
-            ])
-
             ->recordActions([
+                Action::make('receipt')
+                    ->label('Comprovante')
+                    ->icon('heroicon-o-printer')
+                    ->url(fn ($record) => route('sales.receipt', $record))
+                    ->openUrlInNewTab(),
 
                 ViewAction::make()
                     ->label('Visualizar'),
 
                 EditAction::make()
                     ->label('Editar'),
-
             ])
-
             ->toolbarActions([
-
                 BulkActionGroup::make([
-
                     DeleteBulkAction::make()
                         ->label('Excluir'),
-
                 ]),
-
             ]);
     }
 }
