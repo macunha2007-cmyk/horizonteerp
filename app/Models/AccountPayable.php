@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,6 +15,7 @@ class AccountPayable extends Model
 
     protected $fillable = [
         'company_id',
+        'chart_of_account_id',
         'supplier_name',
         'description',
         'amount',
@@ -46,5 +48,10 @@ class AccountPayable extends Model
                 $accountPayable->updated_by = Auth::id();
             }
         });
+    }
+
+    public function chartOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 }

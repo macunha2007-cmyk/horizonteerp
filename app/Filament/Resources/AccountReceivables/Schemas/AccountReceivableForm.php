@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\AccountReceivables\Schemas;
 
+use App\Models\ChartOfAccount;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -29,13 +31,34 @@ class AccountReceivableForm
                             ->label('Descrição')
                             ->required(),
 
-                        TextInput::make('total_amount')
-    ->label('Valor Total')
-    ->numeric()
-    ->prefix('R$')
-    ->step(0.01)
-    ->minValue(0)
-    ->default(0),
+                        Select::make('chart_of_account_id')
+                            ->label('Plano de Conta')
+                            ->options(function () {
+                                $query = ChartOfAccount::query()
+                                    ->where('type', 'receita')
+                                    ->where('active', true)
+                                    ->orderBy('code');
+
+                                $user = Filament::auth()->user();
+
+                                if (! $user?->is_master_admin) {
+                                    $query->where('company_id', $user->company_id);
+                                }
+
+                                return $query->pluck('name', 'id');
+                            })
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        TextInput::make('amount')
+                            ->label('Valor')
+                            ->numeric()
+                            ->prefix('R$')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->default(0)
+                            ->required(),
 
                         DatePicker::make('due_date')
                             ->label('Vencimento')
@@ -71,7 +94,6 @@ class AccountReceivableForm
 
                     ])
                     ->columns(2),
-
             ]);
     }
 }

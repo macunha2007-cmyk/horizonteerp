@@ -85,9 +85,16 @@ class Sale extends Model
             $item->product->decrement('stock_quantity', $item->quantity);
         }
 
+        $receitaVendas = ChartOfAccount::query()
+            ->where('company_id', $this->company_id)
+            ->where('type', 'receita')
+            ->where('name', 'Receita de Vendas')
+            ->first();
+
         AccountReceivable::create([
             'sale_id' => $this->id,
             'company_id' => $this->company_id,
+            'chart_of_account_id' => $receitaVendas?->id,
             'customer_id' => $this->customer_id,
             'description' => 'Venda ' . $this->number,
             'amount' => $this->total_amount,
@@ -119,12 +126,6 @@ class Sale extends Model
         if ($cashRegister) {
             $cashRegister->sales_amount =
                 (float) $cashRegister->sales_amount + (float) $this->total_amount;
-
-            $cashRegister->expected_amount =
-                (float) $cashRegister->opening_amount
-                + (float) $cashRegister->sales_amount
-                + (float) $cashRegister->supply_amount
-                - (float) $cashRegister->withdraw_amount;
 
             $cashRegister->save();
         }

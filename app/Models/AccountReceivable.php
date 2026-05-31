@@ -15,6 +15,7 @@ class AccountReceivable extends Model
 
     protected $fillable = [
         'company_id',
+        'chart_of_account_id',
         'customer_id',
         'sale_id',
         'description',
@@ -34,38 +35,21 @@ class AccountReceivable extends Model
         'payment_date' => 'date',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Eventos automáticos SaaS
-    |--------------------------------------------------------------------------
-    */
-
     protected static function booted(): void
     {
         static::creating(function ($accountReceivable) {
-
             if (Auth::check()) {
-
                 $accountReceivable->company_id = Auth::user()->company_id;
-
                 $accountReceivable->created_by = Auth::id();
             }
         });
 
         static::updating(function ($accountReceivable) {
-
             if (Auth::check()) {
-
                 $accountReceivable->updated_by = Auth::id();
             }
         });
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relacionamentos
-    |--------------------------------------------------------------------------
-    */
 
     public function customer(): BelongsTo
     {
@@ -75,5 +59,10 @@ class AccountReceivable extends Model
     public function sale(): BelongsTo
     {
         return $this->belongsTo(Sale::class);
+    }
+
+    public function chartOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 }

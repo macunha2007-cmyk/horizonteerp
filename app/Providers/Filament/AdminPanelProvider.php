@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Providers\Filament;
-
+use App\Filament\Widgets\TopProductsChart;
+use App\Filament\Widgets\CashFlowChart;
 use App\Filament\Widgets\FinancialOverview;
+use App\Filament\Widgets\SalesChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -56,10 +58,12 @@ class AdminPanelProvider extends PanelProvider
             )
 
             ->widgets([
-                FinancialOverview::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+    FinancialOverview::class,
+    SalesChart::class,
+    CashFlowChart::class,
+    TopProductsChart::class,
+    AccountWidget::class,
+])
 
             ->middleware([
                 EncryptCookies::class,
