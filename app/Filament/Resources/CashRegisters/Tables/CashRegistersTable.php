@@ -19,37 +19,6 @@ class CashRegistersTable
                     ->label('Operador')
                     ->searchable(),
 
-                TextColumn::make('opened_at')
-                    ->label('Abertura')
-                    ->dateTime('d/m/Y H:i')
-                    ->sortable(),
-
-                TextColumn::make('closed_at')
-                    ->label('Fechamento')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('-')
-                    ->sortable(),
-
-                TextColumn::make('opening_amount')
-                    ->label('Saldo Inicial')
-                    ->money('BRL'),
-
-                TextColumn::make('sales_amount')
-                    ->label('Vendas')
-                    ->money('BRL'),
-
-                TextColumn::make('expected_amount')
-                    ->label('Esperado')
-                    ->money('BRL'),
-
-                TextColumn::make('counted_amount')
-                    ->label('Conferido')
-                    ->money('BRL'),
-
-                TextColumn::make('difference_amount')
-                    ->label('Diferença')
-                    ->money('BRL'),
-
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -59,10 +28,29 @@ class CashRegistersTable
                         default => $state,
                     }),
 
+                TextColumn::make('opened_at')
+                    ->label('Abertura')
+                    ->dateTime('d/m/Y H:i'),
+
+                TextColumn::make('summary')
+                    ->label('Resumo do Caixa')
+                    ->html()
+                    ->state(function ($record) {
+                        return '
+                            <strong>Inicial:</strong> R$ ' . number_format($record->opening_amount, 2, ',', '.') . '<br>
+                            <strong>Vendas:</strong> R$ ' . number_format($record->sales_amount, 2, ',', '.') . '<br>
+                            <strong>Esperado:</strong> R$ ' . number_format($record->expected_amount, 2, ',', '.');
+                    }),
+
+                TextColumn::make('difference_amount')
+                    ->label('Diferença')
+                    ->money('BRL'),
+
             ])
             ->recordActions([
                 EditAction::make()
-                    ->label('Editar'),
+                    ->label('Abrir Caixa')
+                    ->icon('heroicon-o-eye'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

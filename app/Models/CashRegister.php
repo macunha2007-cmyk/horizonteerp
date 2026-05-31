@@ -41,6 +41,29 @@ class CashRegister extends Model
         'difference_amount' => 'decimal:2',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (CashRegister $cashRegister) {
+
+            $cashRegister->expected_amount =
+                (float) $cashRegister->opening_amount
+                + (float) $cashRegister->sales_amount
+                + (float) $cashRegister->supply_amount
+                - (float) $cashRegister->withdraw_amount;
+
+            $cashRegister->difference_amount =
+                (float) $cashRegister->counted_amount
+                - (float) $cashRegister->expected_amount;
+
+            if (
+                $cashRegister->status === 'fechado'
+                && empty($cashRegister->closed_at)
+            ) {
+                $cashRegister->closed_at = now();
+            }
+        });
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -49,5 +72,16 @@ class CashRegister extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function closeCash(
+        float $countedAmount
+    ): void {
+
+        $this->counted_amount = $countedAmount;
+
+        $this->status = 'fechado';
+
+        $this->save();
     }
 }

@@ -41,7 +41,7 @@ class CashRegisterResource extends Resource
             return false;
         }
 
-        if (! $user->company->modules()->where('slug', 'pdv')->exists()) {
+        if (! $user->company->modules()->where('slug', 'caixa')->exists()) {
             return false;
         }
 
